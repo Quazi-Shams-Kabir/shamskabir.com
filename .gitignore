@@ -1,0 +1,17 @@
+# Local backups & working notes (not part of V1 production repo)
+backup_commented/
+navbar_changes_log.txt
+PROJECT_CONTEXT.md
+skills/
+
+# Legacy / unfinished pages & stylesheets
+about.html
+other.html
+otherStyle.css
+styleforlater.css
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*~
