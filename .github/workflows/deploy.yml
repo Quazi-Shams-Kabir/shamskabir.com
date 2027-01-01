@@ -30,7 +30,7 @@ jobs:
       - name: Stage static site artifact
         run: |
           mkdir -p _site/assets/images
-          cp index.html homeStyle.css _site/
+          cp index.html coming-soon.html homeStyle.css _site/
           cp assets/images/myLogo.jpeg assets/images/imac.png _site/assets/images/
 
       - name: Upload Pages artifact

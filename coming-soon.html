@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover + theme-color extend #f4f3f2 behind iOS Dynamic Island & Safari toolbar -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f3f2" />
+    <title>Coming Soon — Shams Kabir</title>
+    <link rel="icon" type="image/jpeg" href="./assets/images/myLogo.jpeg" />
+    <!-- Preconnect + parallel font stylesheets (faster FCP than blocking CSS @import) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://db.onlinewebfonts.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;400&display=swap" />
+    <link rel="stylesheet" href="https://db.onlinewebfonts.com/c/1627b9e37ec7087e1de5561238a04816?family=Copperplate" />
+    <link rel="stylesheet" href="./homeStyle.css" />
+  </head>
+  <body>
+    <main>
+      <div class="center">
+        <section class="main__body">
+          <!-- Navbar (ditto theme & animations as index.html) -->
+          <div class="header__flex">
+            <div class="logo">
+              <a href="index.html">
+                <img
+                  src="./assets/images/myLogo.jpeg"
+                  alt="logo of Shams Kabir"
+                  height="53"
+                  width="53"
+                />
+              </a>
+            </div>
+            <button class="menu__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navbar">
+              <span></span>
+              <svg class="menu__snake" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <path
+                  class="menu__snake-path"
+                  d="M 16.8 32 L 56 32 A 24 24 0 1 1 8 32 A 24 24 0 1 1 56 32"
+                />
+              </svg>
+              <span></span>
+            </button>
+            <nav class="navbar" id="navbar">
+              <div><a href="index.html">HOME</a></div>
+              <div><a href="coming-soon.html?section=about">WHO AM I?</a></div>
+              <div><a href="coming-soon.html?section=projects">PROJECTS</a></div>
+              <div><a href="coming-soon.html?section=contacts">CONTACTS</a></div>
+            </nav>
+          </div>
+          <!-- Centered placeholder message (no iMac image) -->
+          <div class="hero__center">
+            <section class="coming-soon headings">
+              <h1>WAIT, COMING SOON</h1>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      const toggle = document.querySelector(".menu__toggle");
+      const nav = document.querySelector(".navbar");
+      const navLinks = Array.from(nav.querySelectorAll("a"));
+      const mobileQuery = window.matchMedia("(max-width: 900px)");
+      let closeTimer = null;
+
+      // Dynamically applies .active + aria-current="page" based on current URL path + query/hash
+      const syncActiveNav = (targetLink = null) => {
+        const page = window.location.pathname.split("/").pop() || "index.html";
+        const search = window.location.search;
+        const hash = window.location.hash;
+        let activeLink = targetLink;
+
+        if (!activeLink) {
+          activeLink =
+            navLinks.find((link) => {
+              const href = link.getAttribute("href");
+              if (search && href === `${page}${search}`) return true;
+              if (hash && href === hash) return true;
+              if (!search && !hash && href !== "#" && !href.startsWith("#") && href === page) return true;
+              return false;
+            }) ||
+            navLinks.find((link) => {
+              const href = link.getAttribute("href");
+              return href === "#" || href === "index.html" || href === "./index.html";
+            });
+        }
+
+        navLinks.forEach((link) => {
+          const isCurrent = link === activeLink;
+          link.classList.toggle("active", isCurrent);
+          if (isCurrent) {
+            link.setAttribute("aria-current", "page");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      };
+
+      syncActiveNav();
+      window.addEventListener("hashchange", () => syncActiveNav());
+
+      const setMenu = (open, { instant = false } = {}) => {
+        const wasOpen = nav.classList.contains("open");
+        clearTimeout(closeTimer);
+
+        if (open) {
+          nav.classList.remove("is-closing");
+          nav.classList.add("open");
+        } else {
+          nav.classList.remove("open");
+          if (wasOpen && !instant && mobileQuery.matches) {
+            nav.classList.add("is-closing");
+            closeTimer = setTimeout(() => nav.classList.remove("is-closing"), 360);
+          } else {
+            nav.classList.remove("is-closing");
+          }
+        }
+
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Close menu" : "Menu");
+      };
+
+      toggle.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+      nav.addEventListener("click", (e) => {
+        const clickedLink = e.target.closest("a");
+        if (!clickedLink) return;
+        syncActiveNav(clickedLink);
+        setMenu(false);
+      });
+      document.addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
+      document.addEventListener("click", (e) => {
+        if (nav.classList.contains("open") && !e.target.closest(".header__flex")) {
+          setMenu(false);
+        }
+      });
+
+      const handleBreakpointChange = () => setMenu(false, { instant: true });
+      if (mobileQuery.addEventListener) {
+        mobileQuery.addEventListener("change", handleBreakpointChange);
+      } else if (mobileQuery.addListener) {
+        mobileQuery.addListener(handleBreakpointChange);
+      }
+    </script>
+  </body>
+</html>
